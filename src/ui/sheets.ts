@@ -1,0 +1,92 @@
+// 遊びかた・設定・開発者メニュー。素の DOM で、開くときに作って body に足し、閉じるときに外す。
+import { demoSvg, pieceImg } from './art.ts';
+import { isOn, setOn, sfx } from './sfx.ts';
+import { MARK_COLORS, THEMES, type Theme } from './theme.ts';
+import { SYMBOLS } from '../logic.ts';
+import type { Progress } from './storage.ts';
+
+function openSheet(body: string, wire?: (root: HTMLElement, close: () => void) => void): void {
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `<div class="sheet">${body}</div>`;
+  document.body.appendChild(overlay);
+  let closing = false;
+  const close = (): void => {
+    if (closing) return;
+    closing = true;
+    document.removeEventListener('keydown', onKey);
+    sfx.back();
+    overlay.classList.add('closing'); // とじる あいだは クリックを 吸わない（CSS: pointer-events: none）
+    window.setTimeout(() => overlay.remove(), 170);
+  };
+  const onKey = (ev: KeyboardEvent): void => {
+    if (ev.key === 'Escape') close();
+  };
+  document.addEventListener('keydown', onKey);
+  overlay.addEventListener('click', (ev) => {
+    const t = ev.target as HTMLElement;
+    if (t === overlay || t.closest('.sheet-close')) close();
+  });
+  wire?.(overlay, close);
+}
+
+export function openHelpSheet(k = 3, theme: Theme = THEMES[0]!): void {
+  const cell = (svg: string, name: string, how: string): string => `<div class="lg-cell"><span class="lg-pic">${svg}</span><span class="lg-name">${name}</span><span class="lg-how">${how}</span></div>`;
+  const items = [cell(pieceImg('sleep'), 'むれ', 'できた'), cell(pieceImg('worry'), 'のこされた', 'もう むれに なれない')];
+  const marks = Array.from({ length: k }, (_, i) => `<b class="mk-t" style="color:${MARK_COLORS[i]}">${SYMBOLS[i]}</b>`).join(' ');
+  openSheet(
+    `<h2 class="sheet-title">遊びかた</h2>
+     <ul class="help-list">
+       <li>猫には <b>${k} しゅるい</b>（${marks}）。<b>つながった ${k} 匹</b>で <b>${k} しゅるいが 1 匹ずつ</b> そろうと <b>むれ</b>。</li>
+       <li>ぜんぶの 猫を むれに 入れたら クリア。ななめは つながらない。</li>
+       <li>猫を <b>タップ</b>か <b>なぞって</b> えらぶ。できた むれを タップすると ほどける。</li>
+     </ul>
+     ${demoSvg(theme)}
+     <div class="lg-grid" style="grid-template-columns:repeat(${items.length}, minmax(0, 1fr))">${items.join('')}</div>
+     <button class="sheet-btn sheet-close" type="button">とじる</button>`,
+  );
+}
+
+export function openSettingsSheet(): void {
+  openSheet(
+    `<h2 class="sheet-title">設定</h2>
+     <div class="sheet-row static">
+       <span>効果音</span>
+       <button class="switch mute-toggle" type="button" role="switch" aria-checked="${isOn()}" aria-label="効果音の入切"></button>
+     </div>
+     <button class="sheet-btn sheet-close" type="button">とじる</button>`,
+    (root) => {
+      const t = root.querySelector<HTMLButtonElement>('.mute-toggle')!;
+      t.addEventListener('click', () => {
+        const next = !isOn();
+        setOn(next);
+        t.setAttribute('aria-checked', String(next));
+      });
+    },
+  );
+}
+
+export function openDevSheet(store: Progress, refresh: () => void): void {
+  openSheet(
+    `<h2 class="sheet-title">テストツール</h2>
+     <p class="dev-note">本番では使わない、動作確認用のボタンです。</p>
+     <button class="sheet-row unlock-all" type="button">全ステージ開放</button>
+     <button class="sheet-row danger clear-all" type="button">きろくを ぜんぶ けす</button>
+     <p class="dev-status"></p>
+     <button class="sheet-link sheet-close" type="button">とじる</button>`,
+    (root) => {
+      const status = root.querySelector<HTMLElement>('.dev-status')!;
+      root.querySelector('.unlock-all')!.addEventListener('click', () => {
+        store.unlockAll();
+        status.textContent = '全ステージを開放しました。';
+        refresh();
+      });
+      root.querySelector('.clear-all')!.addEventListener('click', () => {
+        if (!window.confirm('きろくを ぜんぶ けしますか？')) return;
+        store.clear();
+        status.textContent = 'きろくを消しました。';
+        refresh();
+      });
+    },
+  );
+}
