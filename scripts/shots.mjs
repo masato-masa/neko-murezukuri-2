@@ -2,10 +2,9 @@
 //   node scripts/shots.mjs <url> <出力フォルダ> [面,面,…]
 import { readFileSync, mkdirSync } from 'node:fs';
 import { launch } from './pw.mjs';
-const [url = 'http://localhost:5432', out = 'shots', list = '3-3'] = process.argv.slice(2);
+const [url = 'http://localhost:5432', out = 'shots', list = '50'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
-const worlds = JSON.parse(readFileSync(new URL('../src/levels.json', import.meta.url), 'utf8'));
-const levels = Object.fromEntries(worlds.flatMap((w) => w.levels.map((l) => [l.id, l])));
+const levels = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/levels.json', import.meta.url), 'utf8')).map((l) => [l.id, l]));
 const b = await launch();
 const ctx = await b.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 const pg = await ctx.newPage();
@@ -13,7 +12,7 @@ const errors = [];
 pg.on('pageerror', (e) => errors.push(String(e)));
 pg.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 await pg.goto(`${url}/?mute#/`);
-await pg.evaluate(() => { const d = {}; for (let w = 1; w <= 8; w++) for (let l = 1; l <= 5; l++) d[`${w}-${l}`] = { stars: 2 }; localStorage.setItem('murezukuri2:v1', JSON.stringify(d)); localStorage.removeItem('murezukuri2:save:v1'); });
+await pg.evaluate(() => { const d = {}; for (let n = 1; n <= 100; n++) d[String(n)] = { stars: 2 }; localStorage.setItem('murezukuri2:v2', JSON.stringify(d)); localStorage.removeItem('murezukuri2:save:v2'); });
 await pg.reload();
 await pg.waitForTimeout(800);
 await pg.screenshot({ path: `${out}/home.png` });

@@ -737,3 +737,18 @@
 .help-list .mk-t {
   font-size: 1.05em;
 }
+
+/* 難易度の肉球（にゃんどくと同じ） */
+.difficulty-paws {
+  display: flex;
+  gap: 4px;
+}
+.paw {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+/* クリア画面の ねこ段の 行は 突破の 行の すぐ下に 寄せる */
+.message-rank {
+  margin-top: -8px;
+}

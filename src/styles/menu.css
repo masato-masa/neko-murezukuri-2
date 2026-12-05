@@ -2,11 +2,6 @@
 .home-screen {
   text-align: center;
 }
-.home-title {
-  margin-bottom: 6px;
-  font-size: 1.9rem;
-  letter-spacing: 0.05em;
-}
 .home-sub {
   margin: 0 0 18px;
   color: var(--muted);

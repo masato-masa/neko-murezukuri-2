@@ -1,15 +1,14 @@
 // 320px タッチの 誤爆を ブラウザで 測る（常設の 監査）。純粋な 判定の 大量測定は scripts/touch-sim.ts。
-//   node scripts/touch-audit.mjs <url> [面] [回数]   例: node scripts/touch-audit.mjs http://localhost:5432 8-3 150
+//   node scripts/touch-audit.mjs <url> [面] [回数]   例: node scripts/touch-audit.mjs http://localhost:5432 100 150
 // ぶれモデル（仮定）: 狙いの ずれ z0 ~ N(0, σ²)、そのあと AR(1)（ρ=0.8、定常 σ）に ゆれる。σ = 5 / 7 px。
 //   タップ: 猫の まんなかを タップ → 狙った 猫 1 匹だけが「えらばれた」状態に なったか（sel の 枠の 数と 位置）
 //   なぞり: こたえの むれ（一筆で なぞれる もの）を まんなか どおしで なぞる → その むれが できたか
 // 基準: タップ 誤爆 ≤ 1.5%、なぞり 失敗 ≤ 8%（σ=7）。満たさないと 終了コード 1。
 import { launch } from './pw.mjs';
 import { readFileSync } from 'node:fs';
-const [url = 'http://localhost:5432', id = '8-3', count = '150'] = process.argv.slice(2);
+const [url = 'http://localhost:5432', id = '100', count = '150'] = process.argv.slice(2);
 const SIGMAS = (process.env.SIGMAS ?? '5,7').split(',').map(Number);
-const worlds = JSON.parse(readFileSync(new URL('../src/levels.json', import.meta.url), 'utf8'));
-const lv = Object.fromEntries(worlds.flatMap((w) => w.levels.map((l) => [l.id, l])))[id];
+const lv = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/levels.json', import.meta.url), 'utf8')).map((l) => [l.id, l]))[id];
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const gauss = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
 const adj = (a, c, w) => Math.abs((a % w) - (c % w)) + Math.abs(Math.floor(a / w) - Math.floor(c / w)) === 1;
@@ -22,7 +21,7 @@ const b = await launch();
 const ctx = await b.newContext({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 const pg = await ctx.newPage();
 await pg.goto(`${url}/?mute#/`);
-await pg.evaluate(() => { const d = {}; for (let w = 1; w <= 8; w++) for (let l = 1; l <= 5; l++) d[`${w}-${l}`] = { stars: 1 }; localStorage.setItem('murezukuri2:v1', JSON.stringify(d)); localStorage.removeItem('murezukuri2:save:v1'); });
+await pg.evaluate(() => { const d = {}; for (let n = 1; n <= 100; n++) d[String(n)] = { stars: 1 }; localStorage.setItem('murezukuri2:v2', JSON.stringify(d)); localStorage.removeItem('murezukuri2:save:v2'); });
 await pg.goto(`${url}/?mute#/play/${id}`);
 await pg.reload();
 await pg.waitForSelector('.board');

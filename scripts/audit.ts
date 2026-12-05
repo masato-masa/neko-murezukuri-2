@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { checkGroup, countSolutions, freeFrom, hintFor, puzOf, randomSuccess, solveByRules, strandedOf, type LevelDef } from '../src/logic.ts';
 import { mulberry32 } from '../src/rng.ts';
 import { PLAN } from './plan.ts';
-import { buildWorld } from './build-levels.ts';
+import { buildLevel } from './build-levels.ts';
 
-const worlds = JSON.parse(readFileSync(new URL('../src/levels.json', import.meta.url), 'utf8')) as { name: string; levels: LevelDef[] }[];
+const levels = JSON.parse(readFileSync(new URL('../src/levels.json', import.meta.url), 'utf8')) as LevelDef[];
 let bad = 0;
 const fail = (m: string): void => {
   bad++;
@@ -103,18 +103,44 @@ const avg = (a: number[]): number => a.reduce((x, y) => x + y, 0) / a.length;
 const worldOdds: number[] = [];
 const rows: string[] = [];
 let totalHintSteps = 0;
-for (let wi = 0; wi < worlds.length; wi++) {
-  const wd = worlds[wi]!;
-  const pl = PLAN[wi]!;
-  console.log(`W${wi + 1} ${wd.name}（K=${pl.k}）`);
-  if (wd.levels.length !== pl.levels.length) fail(`W${wi + 1} 面の 数`);
-  const odds: number[] = [];
-  const tiers: number[] = [];
-  for (let li = 0; li < wd.levels.length; li++) {
-    const d = wd.levels[li]!;
-    const lp = pl.levels[li]!;
+const allOdds: number[] = [];
+const allTiers: number[] = [];
+const canon = new Map<string, string>(); // 同じ盤・ほぼ同じ盤（回転・反転・種類の入れかえ）の 重複検査
+if (levels.length !== PLAN.length) fail(`面の 数 ${levels.length} ≠ ${PLAN.length}`);
+{
+  for (let li = 0; li < levels.length; li++) {
+    const wi = 0;
+    const lp = PLAN[li]!;
+    const pl = { k: lp.k };
+    const d = levels[li]!;
     const tag = d.id;
-    if (d.id !== `${wi + 1}-${li + 1}`) fail(`${tag} id`);
+    if (d.id !== String(li + 1)) fail(`${tag} id`);
+    {
+      // 重複: 8 通りの 向き × 種類の 入れかえ（最初に 出た 順に 番号を ふる）で 正規化
+      let best = '';
+      for (let r = 0; r < 8; r++) {
+        let w = d.w;
+        let h = d.h;
+        let g = [...d.g];
+        for (let q = 0; q < (r & 3); q++) {
+          const ng = new Array<string>(g.length);
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) ng[x * h + (h - 1 - y)] = g[y * w + x]!;
+          g = ng;
+          [w, h] = [h, w];
+        }
+        if (r & 4) {
+          const ng = new Array<string>(g.length);
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) ng[y * w + (w - 1 - x)] = g[y * w + x]!;
+          g = ng;
+        }
+        const map = new Map<string, string>();
+        const key = `${w}x${h}:` + g.map((c) => (c === '.' ? '.' : map.get(c) ?? (map.set(c, String(map.size)), String(map.size - 1)))).join('');
+        if (!best || key < best) best = key;
+      }
+      const prev = canon.get(best);
+      if (prev) fail(`${tag} が ${prev} と 同じ 盤（回転・反転・種類の 入れかえ）`);
+      canon.set(best, tag);
+    }
     if (d.k !== pl.k || d.w !== lp.w || d.h !== lp.h) fail(`${tag} 設計図と ちがう`);
     // 盤の 形
     const N = d.w * d.h;
@@ -148,18 +174,18 @@ for (let wi = 0; wi < worlds.length; wi++) {
     const ob = oddsB(d, gb, d.sol);
     if (Math.abs(oa - ob) > 1e-9 * Math.max(oa, ob) + 1e-300) fail(`${tag} でたらめ成功率 A=${oa} B=${ob}`);
     const o = -Math.log10(oa);
-    odds.push(o);
+    allOdds.push(o);
     // 手筋: 目標の 段で 解け、1 段 低いと 解けない（= その 手筋が 必要）。使った むれは すべて こたえ（健全）
     const r = solveByRules(P, 4);
     const tier = r.steps.reduce((m, x, i) => (x ? i + 1 : m), 1);
-    tiers.push(tier);
+    allTiers.push(tier);
     if (!r.ok) fail(`${tag} 手筋で 解けない`);
     if (key(r.sol) !== key(d.sol)) fail(`${tag} 手筋の 解が こたえと ちがう（不健全）`);
     if (tier !== lp.tier || d.tier !== lp.tier) fail(`${tag} 段 ${tier}（めやす ${lp.tier}）`);
     if (tier > 1 && solveByRules(P, tier - 1).ok) fail(`${tag} 段 ${tier - 1} で 解ける（必須でない）`);
     if (r.steps.join() !== d.steps.join()) fail(`${tag} steps が 保存と ちがう`);
     // ヒント: こたえの 通りに ならべて 完走 / 途中から / まちがい 混入から
-    const rnd = mulberry32(1000 + wi * 10 + li);
+    const rnd = mulberry32(1000 + li);
     const run = (start: number[][], wrong: number[] | null): number => {
       let formed = start.map((g) => g.slice());
       if (wrong) formed.push(wrong);
@@ -197,28 +223,26 @@ for (let wi = 0; wi < worlds.length; wi++) {
     }
     console.log(`  ${tag} ${d.w}x${d.h} K${d.k} 猫${P.cats.length} むれ${d.sol.length} 段${tier} 手${r.steps.join('/')} でたらめ -log10=${o.toFixed(2)} (A=B) 解=1`);
   }
-  // 単調: ワールド内の でたらめ成功率の 逆転は 小さく
-  for (let i = 1; i < odds.length; i++) {
-    if (odds[i]! < odds[i - 1]! - 0.6) fail(`W${wi + 1} 面 ${i + 1} で でたらめ成功率の 逆転 ${odds[i - 1]!.toFixed(2)} → ${odds[i]!.toFixed(2)}`);
-    if (tiers[i]! < tiers[i - 1]! && wi !== 0) fail(`W${wi + 1} 面 ${i + 1} で 段が 下がる`);
+  // 単調: でたらめ成功率（-log10）と 手筋の 段は 山のぼり。10 面ごとの 平均は かならず 上がり、1 面ごとの 逆転は 小さく
+  for (let i = 1; i < allOdds.length; i++) {
+    if (allOdds[i]! < allOdds[i - 1]! - 0.6) fail(`${i + 1} 面で でたらめ成功率の 逆転 ${allOdds[i - 1]!.toFixed(2)} → ${allOdds[i]!.toFixed(2)}`);
+    if (allTiers[i]! < allTiers[i - 1]!) fail(`${i + 1} 面で 段が 下がる`);
+    if (i >= 3 && allOdds[i]! < Math.max(...allOdds.slice(0, i - 2)) - 0.9) fail(`${i + 1} 面が それまでの 山より 大きく 下がる`);
   }
-  worldOdds.push(avg(odds));
-  rows.push(`| W${wi + 1} | ${wd.name} | ${pl.k} | ${[...new Set(wd.levels.map((l) => `${l.w}×${l.h}`))].join(' ')} | ${tiers.join(' ')} | ${avg(odds).toFixed(2)} |`);
+  for (let b = 0; b < levels.length; b += 10) {
+    const ls = levels.slice(b, b + 10);
+    const sl = allOdds.slice(b, b + 10);
+    worldOdds.push(avg(sl));
+    rows.push(`| ${b + 1}〜${b + ls.length} | K${[...new Set(ls.map((l) => l.k))].join('/')} | ${[...new Set(ls.map((l) => `${l.w}×${l.h}`))].join(' ')} | ${[...new Set(ls.map((l) => l.tier))].join('/')} | ${avg(sl).toFixed(2)} |`);
+  }
 }
-for (let wi = 1; wi < worldOdds.length; wi++) if (worldOdds[wi]! <= worldOdds[wi - 1]!) fail(`W${wi + 1} の でたらめ成功率（平均 -log10）が 前の ワールドより 下がらない ${worldOdds[wi - 1]!.toFixed(2)} → ${worldOdds[wi]!.toFixed(2)}`);
-// 手筋の 導入: 各ワールドの 最高の 段は 前のワールド以上
-let mx = 0;
-worlds.forEach((wd, wi) => {
-  const t = Math.max(...wd.levels.map((l) => l.tier));
-  if (t < mx) fail(`W${wi + 1} 最高の 段が 前の ワールドより 低い`);
-  mx = Math.max(mx, t);
-});
-// 決定性: 先頭 3 ワールドを 作り直して 同じに なる
-for (let wi = 0; wi < 3; wi++) {
-  const re = buildWorld(wi, false);
-  if (JSON.stringify(re) !== JSON.stringify(worlds[wi])) fail(`W${wi + 1} を 作り直すと ちがう（決定的でない）`);
+for (let wi = 1; wi < worldOdds.length; wi++) if (worldOdds[wi]! <= worldOdds[wi - 1]!) fail(`${wi * 10 + 1} 面〜の 10 面平均（-log10）が 前の 10 面より 下がる ${worldOdds[wi - 1]!.toFixed(2)} → ${worldOdds[wi]!.toFixed(2)}`);
+// 決定性: 数面を 作り直して 同じに なる
+for (const n of [1, 17, 44, 60, 85]) {
+  const re = buildLevel(PLAN[n - 1]!, false);
+  if (JSON.stringify(re) !== JSON.stringify(levels[n - 1])) fail(`${n} 面を 作り直すと ちがう（決定的でない）`);
 }
-console.log('\n| W | 名前 | K | 盤 | 段（面ごと） | でたらめ成功率(%) 平均 | -log10 平均 |\n|---|---|---|---|---|---|---|');
+console.log('\n| 面 | K | 盤 | 段 | -log10 平均 |\n|---|---|---|---|---|');
 console.log(rows.join('\n'));
 console.log(`ヒントで 全面 完走（${totalHintSteps} 手）。${bad ? `NG ${bad} 件` : 'ぜんぶ OK'}`);
 process.exit(bad ? 1 : 0);

@@ -1,7 +1,7 @@
 {
   "name": "neko-murezukuri-2",
   "version": "0.1.0",
-  "description": "ねこのむれづくり — ちがう種類の猫を 1 匹ずつ集めてむれにするパズル（全 40 面）",
+  "description": "ねこのむれづくり — ちがう種類の猫を 1 匹ずつ集めてむれにするパズル（全 100 面）",
   "type": "module",
   "private": true,
   "scripts": {

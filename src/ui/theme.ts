@@ -56,7 +56,8 @@ export const GROUP_LINES = GROUP_HUES.map((h) => hsl(h, 46, 50));
 export const MARK_COLORS = ['#c0392b', '#2e7d4f', '#2b5fae', '#8a45b0'];
 
 export const THEMES: Theme[] = RAW.map((r, i) => ({ id: i, ...r }));
-export const themeOf = (wi: number): Theme => THEMES[Math.max(0, Math.min(THEMES.length - 1, wi))]!;
+/** 面は 1 本の 山で ワールドが ないので、盤の 色は 1 つに 固定 */
+export const THEME: Theme = THEMES[0]!;
 
 // ---- バネ（Motion の spring と 同じ 二次の 減衰ばね）。CSS の linear() に 焼いて 変数に 入れる ----
 /** stiffness / damping / mass から 0→1 の 応答曲線を 標本化して CSS linear() に する */

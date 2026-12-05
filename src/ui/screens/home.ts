@@ -1,4 +1,4 @@
-import { ALL_LEVELS, WORLDS } from '../../levels.ts';
+import { ALL_LEVELS } from '../../levels.ts';
 import { heroHtml } from '../art.ts';
 import { GROUP_COLORS } from '../theme.ts';
 import { iconGear } from '../icons.ts';
@@ -9,7 +9,6 @@ export function renderHome(root: HTMLElement, deps: Deps): () => void {
   const { store } = deps;
   const draw = (): void => {
     const total = store.total();
-    const starSum = ALL_LEVELS.reduce((a, l) => a + store.stars(l.id), 0);
     root.innerHTML = `
       <div class="app app-home home-screen">
         <div class="home-top">
@@ -18,9 +17,8 @@ export function renderHome(root: HTMLElement, deps: Deps): () => void {
         <div class="home">
           <div class="home-hero">${heroHtml()}</div>
           <h1 class="home-title">ねこのむれづくり</h1>
-          <p class="home-progress">クリア ${total} / ${ALL_LEVELS.length}　<span class="star on">★</span> ${starSum} / ${ALL_LEVELS.length * 3}</p>
           <div class="home-buttons">
-            <button class="home-btn primary resume-btn" type="button">${total > 0 ? '続きから' : '始める'}</button>
+            <button class="home-btn primary resume-btn" type="button">${total > 0 ? `続きから<span class="home-btn-sub">ステージ ${ALL_LEVELS.findIndex((l) => l.id === store.firstUncleared()) + 1}</span>` : '始める'}</button>
             <button class="home-btn select-btn" type="button">ステージを選ぶ</button>
           </div>
         </div>

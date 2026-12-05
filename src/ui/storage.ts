@@ -1,11 +1,11 @@
 import { ALL_LEVELS } from '../levels.ts';
 
 
-// 他のゲームと被らない接頭辞（murezukuri2:）。クリア・★は面の番号（1-1〜8-5）に付く。
+// 他のゲームと被らない接頭辞（murezukuri2:）。クリア・★は面の通し番号（1〜100）に付く（v2 = 100 面に作り直し）。
 // 途中のようす（KEY_SAVE）は できた むれ（マス番号を . でつなぎ、むれを , で区切る）と 使ったヒントの数。面を作り直したら v を上げて捨てる。
-const KEY = 'murezukuri2:v1';
-const KEY_SAVE = 'murezukuri2:save:v1';
-const KEY_SAVE_OLD: string[] = []; // 面を 作り直したら ここに 古い キーを 足して 捨てる。★・クリアは KEY のまま 引きつぐ
+const KEY = 'murezukuri2:v2';
+const KEY_SAVE = 'murezukuri2:save:v2';
+const KEY_SAVE_OLD: string[] = ['murezukuri2:v1', 'murezukuri2:save:v1']; // 面を 作り直したら ここに 古い キーを 足して 捨てる。★・クリアは KEY のまま 引きつぐ
 export const starsOf = (hints: number): 1 | 2 | 3 => (hints === 0 ? 3 : hints <= 2 ? 2 : 1);
 type Rec = { stars: 1 | 2 | 3 };
 /** 途中のようす。s = できた むれ、h = ここまでに 見たヒントの数 */

@@ -1,8 +1,8 @@
-import { getLevel, nextLevelId, worldIndexOf, ALL_LEVELS } from '../../levels.ts';
+import { getLevel, nextLevelId, ALL_LEVELS } from '../../levels.ts';
 import { RULE_NAME, SYMBOLS, checkGroup, freeFrom, hintFor, puzOf, strandedOf, tipFor, type Hint } from '../../logic.ts';
 import { boardLayers, defsSvg } from '../draw.ts';
 import { FACES, SCATTER, TYPE_FACE, URL_ART } from '../images.ts';
-import { GROUP_COLORS, GROUP_LINES, MARK_COLORS, themeOf } from '../theme.ts';
+import { GROUP_COLORS, GROUP_LINES, MARK_COLORS, THEME } from '../theme.ts';
 import { iconBack, iconGear, iconHelp, iconHint, iconReset, iconUndo } from '../icons.ts';
 import { openHelpSheet, openSettingsSheet } from '../sheets.ts';
 import { sfx } from '../sfx.ts';
@@ -12,7 +12,10 @@ import type { Deps } from '../types.ts';
 
 /** 画面の見出し用: 全ステージを通した番号（1 始まり） */
 const stageNo = (id: string): number => ALL_LEVELS.findIndex((l) => l.id === id) + 1;
-const stars = (n: number): string => [0, 1, 2].map((i) => `<span class="star${i < n ? ' on' : ''}">★</span>`).join('');
+/** 難易度の肉球（にゃんどくと同じ 5 段）。100 面を 20 面ずつ 5 段に切る */
+const bandOf = (id: string): number => Math.min(5, 1 + Math.floor((stageNo(id) - 1) / 20));
+const pawSvg = (on: boolean): string =>
+  `<svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><g fill="${on ? '#B07A86' : '#E4DCD5'}"><ellipse cx="7.6" cy="7.2" rx="2.2" ry="2.9"/><ellipse cx="16.4" cy="7.2" rx="2.2" ry="2.9"/><ellipse cx="3.6" cy="12.6" rx="2" ry="2.5"/><ellipse cx="20.4" cy="12.6" rx="2" ry="2.5"/><path d="M12 11.6 c3.5 0 6.2 2.7 6.2 5.5 c0 2.2 -1.8 3.3 -3.7 3.3 c-1 0 -1.8 -0.4 -2.5 -0.4 s-1.5 0.4 -2.5 0.4 c-1.9 0 -3.7 -1.1 -3.7 -3.3 c0 -2.8 2.7 -5.5 6.2 -5.5 Z"/></g></svg>`;
 const reduced = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const MAX_T = 62; // 1 マスの最大（px）
@@ -31,12 +34,12 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   }
   const level = def;
   const { w, h, k } = level;
-  const wi = worldIndexOf(level.id);
-  const li = Number(level.id.split('-')[1]) - 1;
+  const prevDef = ALL_LEVELS[ALL_LEVELS.findIndex((l) => l.id === level.id) - 1];
   const next = nextLevelId(level.id);
   const noMotion = reduced();
   const P = puzOf(level);
   const total = P.cats.length / k;
+  const band = bandOf(level.id);
 
   // ---- 状態 ----
   let formed: number[][] = [];
@@ -55,7 +58,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   let t = 36;
   let gl = 6;
   let gt = 6;
-  const theme = themeOf(wi);
+  const theme = THEME;
   const DP = 'g';
   let fresh = new Set<number>();
   const timers = new Set<number>();
@@ -110,10 +113,9 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
             <button class="icon-btn settings-btn" type="button" aria-label="設定">${iconGear()}</button>
           </div>
         </div>
-        <div class="status-bar"><span class="stat groups" aria-label="できた群れ"><span class="stat-label">群れ</span><span class="stat-num grp-now">0</span><span class="stat-label">/ ${total}</span></span><span class="stat count" aria-label="残りの猫"><span class="stat-label">あと</span><span class="stat-num cnt-now">0</span><span class="stat-label">匹</span></span></div>
+        <div class="status-bar"><span class="stat groups" aria-label="できた群れ"><span class="stat-label">群れ</span><span class="stat-num grp-now">0</span><span class="stat-label">/ ${total}</span></span><span class="stat" aria-label="難易度 ${band} / 5"><span class="stat-label">難易度</span><span class="difficulty-paws">${[1, 2, 3, 4, 5].map((i) => pawSvg(i <= band)).join('')}</span></span></div>
       </header>
-      <div class="board-wrap"><div class="stage"><svg class="board" xmlns="${SVGNS}" role="img" aria-label="盤。猫をタップかなぞって選び、${k} しゅるいを 1 匹ずつつなぐと群れになる"></svg></div><p class="msg" aria-live="polite"></p></div>
-      <p class="sr-only" aria-live="polite"></p>
+      <div class="board-wrap"><div class="stage"><svg class="board" xmlns="${SVGNS}" role="img" aria-label="盤。猫をタップかなぞって選び、${k} しゅるいを 1 匹ずつつなぐと群れになる"></svg></div><p class="msg" aria-live="polite"></p>
       <footer class="dock">
         <div class="kinds" aria-label="${k} しゅるいを 1 匹ずつで群れ">${kinds}<span class="kd-op">=</span><span class="kd-res">群れ</span></div>
         <div class="footer tools">
@@ -121,17 +123,17 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
           <button class="tool retry-btn" type="button" aria-label="やり直し">${iconReset()}</button>
           <button class="tool hint-btn" type="button" aria-label="ヒント">${iconHint()}</button>
         </div>
-      </footer>
+      </footer></div>
+      <p class="sr-only" aria-live="polite"></p>
       <div class="overlay game-message" hidden>
         <div class="sheet message-card">
           <div class="clear-cats" aria-hidden="true"></div>
-          <p class="message-title">群れが揃った！</p>
-          <p class="message-stars"></p>
+          <p class="message-title">クリア！</p>
           <p class="message-sub"></p>
+          <p class="message-sub message-rank"></p>
           <div class="message-buttons">
             <button class="sheet-btn next-btn" type="button">次へ</button>
-            <button class="sheet-btn quiet again-btn" type="button">もう一度</button>
-            <button class="sheet-btn quiet select-btn" type="button">ステージへ</button>
+            <button class="sheet-link home-link" type="button">ホームへ</button>
           </div>
         </div>
       </div>
@@ -141,9 +143,9 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   const stage = q('.stage');
   const board = root.querySelector<SVGSVGElement>('.board')!;
   const msgEl = q('.msg');
+  const dockEl = q('.dock');
   const srEl = q('.sr-only');
   const undoBtn = q<HTMLButtonElement>('.undo-btn');
-  const cntEl = q('.cnt-now');
   const grpEl = q('.grp-now');
   const hintBtn = q<HTMLButtonElement>('.hint-btn');
   if (!next) q('.next-btn').setAttribute('hidden', '');
@@ -186,7 +188,6 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     gCat.innerHTML = L.cats;
     gSel.innerHTML = L.sel;
     grpEl.textContent = String(formed.length);
-    cntEl.textContent = String(P.cats.filter((c) => free[c]).length);
   };
   const clearHint = (): void => {
     window.clearTimeout(hintTimer);
@@ -213,7 +214,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   };
   const layout = (): void => {
     const aw = wrap.clientWidth - 2;
-    const ah = wrap.clientHeight - msgEl.offsetHeight - 6;
+    const ah = wrap.clientHeight - msgEl.offsetHeight - dockEl.offsetHeight - 16;
     const pad = padFor(Math.min(aw, ah), Math.max(w, h));
     t = Math.max(MIN_T, Math.min(MAX_T, Math.floor(Math.min((aw - pad * 2) / w, (ah - pad * 2) / h))));
     gl = pad;
@@ -238,7 +239,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   };
 
   // ---- 表示 ----
-  const baseMsg = (): string => tipFor(wi, li);
+  const baseMsg = (): string => tipFor(level, prevDef);
   const setMsg = (text: string, note = false, ms = 0): void => {
     window.clearTimeout(noteTimer);
     msgEl.textContent = text;
@@ -275,7 +276,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     sel = [];
     window.clearTimeout(noteTimer);
     setMsg('');
-    const stn = deps.store.record(level.id, hintsUsed);
+    deps.store.record(level.id, hintsUsed);
     refresh();
     board.classList.add('solved');
     stage.style.setProperty('--glow', theme.glow);
@@ -304,9 +305,10 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     srEl.textContent = '群れが全部できたよ';
     overlayTimer = window.setTimeout(() => {
       if (disposed) return;
-      q('.message-stars').innerHTML = stars(stn);
       q('.clear-cats').innerHTML = `<img class="cc-herd" src="${URL_ART.herdSleep}" alt="" draggable="false" />`;
-      q('.message-sub').textContent = hintsUsed ? `ヒント ${hintsUsed} 回` : 'ヒントなし';
+      const no = stageNo(level.id);
+      q('.message-sub').textContent = `ステージ ${no} 突破${hintsUsed ? ` · ヒント ${hintsUsed} 回` : ''}`;
+      q('.message-rank').textContent = no % 10 === 0 ? `ねこ段 ${no / 10 + 1} にあがった！` : `ねこ段 ${Math.floor(no / 10) + 1} · 次の段まであと ${10 - (no % 10)} 面`;
       q('.game-message').hidden = false;
     }, noMotion ? 300 : 1400);
   };
@@ -636,8 +638,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     else if (el.closest('.retry-btn')) retry();
     else if (el.closest('.hint-btn')) doHint();
     else if (el.closest('.next-btn') && next) deps.go({ screen: 'play', levelId: next });
-    else if (el.closest('.again-btn')) deps.go({ screen: 'play', levelId: level.id });
-    else if (el.closest('.select-btn')) deps.go({ screen: 'select' });
+    else if (el.closest('.home-link')) deps.go({ screen: 'home' });
   };
   const onKey = (ev: KeyboardEvent): void => {
     if (document.querySelector('.overlay:not([hidden]):not(.game-message)') || ev.ctrlKey || ev.metaKey) return;
