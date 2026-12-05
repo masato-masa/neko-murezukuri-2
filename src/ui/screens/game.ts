@@ -1,4 +1,4 @@
-import { getLevel, nextLevelId, worldIndexOf } from '../../levels.ts';
+import { getLevel, nextLevelId, worldIndexOf, ALL_LEVELS } from '../../levels.ts';
 import { RULE_NAME, SYMBOLS, checkGroup, freeFrom, hintFor, puzOf, strandedOf, tipFor, type Hint } from '../../logic.ts';
 import { boardLayers, defsSvg } from '../draw.ts';
 import { FACES, SCATTER, TYPE_FACE, URL_ART } from '../images.ts';
@@ -9,6 +9,9 @@ import { sfx } from '../sfx.ts';
 import { Stroke, type Env } from '../touch.ts';
 import type { Deps } from '../types.ts';
 
+
+/** 画面の見出し用: 全ステージを通した番号（1 始まり） */
+const stageNo = (id: string): number => ALL_LEVELS.findIndex((l) => l.id === id) + 1;
 const stars = (n: number): string => [0, 1, 2].map((i) => `<span class="star${i < n ? ' on' : ''}">★</span>`).join('');
 const reduced = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -95,13 +98,13 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   }
 
   // ---- DOM ----
-  const kinds = Array.from({ length: k }, (_, i) => `<span class="kd" aria-label="種類 ${SYMBOLS[i]}"><img src="${FACES[TYPE_FACE[i]!]}" alt="" draggable="false" /><b style="color:${MARK_COLORS[i]}">${SYMBOLS[i]}</b></span>`).join('<span class="kd-op">+</span>');
+  const kinds = Array.from({ length: k }, (_, i) => `<span class="kd" aria-label="種類 ${i + 1}"><img src="${FACES[TYPE_FACE[i]!]}" alt="" draggable="false" /></span>`).join('<span class="kd-op">+</span>');
   root.innerHTML = `
     <div class="app game-screen">
       <header class="header">
         <div class="header-row">
           <div class="header-left"><button class="icon-btn back-btn" type="button" aria-label="戻る">${iconBack()}</button></div>
-          <h1 class="title">ステージ ${level.id}</h1>
+          <h1 class="title">ステージ ${stageNo(level.id)}</h1>
           <div class="header-actions">
             <button class="icon-btn help-btn" type="button" aria-label="遊びかた">${iconHelp()}</button>
             <button class="icon-btn settings-btn" type="button" aria-label="設定">${iconGear()}</button>

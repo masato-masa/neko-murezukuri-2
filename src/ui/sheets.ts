@@ -33,7 +33,6 @@ function openSheet(body: string, wire?: (root: HTMLElement, close: () => void) =
 export function openHelpSheet(k = 3, theme: Theme = THEMES[0]!): void {
   const cell = (svg: string, name: string, how: string): string => `<div class="lg-cell"><span class="lg-pic">${svg}</span><span class="lg-name">${name}</span><span class="lg-how">${how}</span></div>`;
   const items = [cell(pieceImg('sleep'), '群れ', 'できた'), cell(pieceImg('worry'), 'のこされた', 'もう群れになれない')];
-  const marks = Array.from({ length: k }, (_, i) => `<b class="mk-t" style="color:${MARK_COLORS[i]}">${SYMBOLS[i]}</b>`).join(' ');
   openSheet(
     `<h2 class="sheet-title">遊び方</h2>
      <ul class="help-list" style="list-style:none;padding-left:0"><li>つながった${k}匹に${k}種類が1匹ずつ揃うと群れになります。すべての猫を群れに入れよう。</li></ul>

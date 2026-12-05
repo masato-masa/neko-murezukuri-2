@@ -109,7 +109,7 @@ export function boardLayers(b: BoardIn): { cells: string; cats: string; sel: str
     let face = put(p, `face${faceIdx(ty)}`, cx, cy, len, worry ? -8 : 0);
     if (worry) face = `<g class="face-worry">${face}</g><g class="sweat">${put(p, 'drop', t * 0.8, t * 0.22, t * 0.2)}</g>`;
     const cls = `pc${inGroup && motion ? ' purr' : ''}`;
-    cats += `<g transform="translate(${f(ox(i))} ${f(oy(i))})" data-role="cat" data-cell="${i}" data-type="${ty}"><g class="${cls}" style="--pd:${(i * 137) % 900}ms">${face}</g>${mark(ty, t * 0.8, t * 0.8, t * 0.15)}</g>`;
+    cats += `<g transform="translate(${f(ox(i))} ${f(oy(i))})" data-role="cat" data-cell="${i}" data-type="${ty}"><g class="${cls}" style="--pd:${(i * 137) % 900}ms">${face}</g></g>`;
   }
   // 選んでいる 途中
   let sel = '';
