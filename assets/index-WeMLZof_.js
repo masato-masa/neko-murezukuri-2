@@ -53,7 +53,7 @@
         </div>
         <div class="home">
           <div class="home-hero">${ks()}</div>
-          <h1 class="home-title">ねこのむれづくり 2</h1>
+          <h1 class="home-title">ねこのむれづくり</h1>
           <p class="home-progress">クリア ${r} / ${I.length}　<span class="star on">★</span> ${c} / ${I.length*3}</p>
           <div class="home-buttons">
             <button class="home-btn primary resume-btn" type="button">${r>0?"続きから":"始める"}</button>

@@ -1,6 +1,6 @@
 {
-  "name": "ねこのむれづくり 2",
-  "short_name": "むれづくり2",
+  "name": "ねこのむれづくり",
+  "short_name": "むれづくり",
   "start_url": "/neko-murezukuri-2/",
   "scope": "/neko-murezukuri-2/",
   "display": "standalone",
