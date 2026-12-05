@@ -35,14 +35,8 @@ export function openHelpSheet(k = 3, theme: Theme = THEMES[0]!): void {
   const items = [cell(pieceImg('sleep'), 'むれ', 'できた'), cell(pieceImg('worry'), 'のこされた', 'もう むれに なれない')];
   const marks = Array.from({ length: k }, (_, i) => `<b class="mk-t" style="color:${MARK_COLORS[i]}">${SYMBOLS[i]}</b>`).join(' ');
   openSheet(
-    `<h2 class="sheet-title">遊びかた</h2>
-     <ul class="help-list">
-       <li>猫には <b>${k} しゅるい</b>（${marks}）。<b>つながった ${k} 匹</b>で <b>${k} しゅるいが 1 匹ずつ</b> そろうと <b>むれ</b>。</li>
-       <li>ぜんぶの 猫を むれに 入れたら クリア。ななめは つながらない。</li>
-       <li>猫を <b>タップ</b>か <b>なぞって</b> えらぶ。できた むれを タップすると ほどける。</li>
-     </ul>
-     ${demoSvg(theme)}
-     <div class="lg-grid" style="grid-template-columns:repeat(${items.length}, minmax(0, 1fr))">${items.join('')}</div>
+    `<h2 class="sheet-title">遊び方</h2>
+     <ul class="help-list" style="list-style:none;padding-left:0"><li>つながった${k}匹に${k}種類が1匹ずつ揃うと群れになります。すべての猫を群れに入れよう。</li></ul>
      <button class="sheet-btn sheet-close" type="button">とじる</button>`,
   );
 }
