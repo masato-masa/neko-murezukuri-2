@@ -10,4 +10,5 @@
 - タッチ判定は純粋関数 `src/ui/touch.ts`。測定は `scripts/touch-sim.ts`（純粋・基準つき）と `scripts/touch-audit.mjs`（ブラウザ）。
 - 保存キーの接頭辞は `murezukuri2:`（v2。面の ID は通し番号 "1"〜"100"）。公開は `npm run deploy`（gh-pages）。
 - 絵（猫の顔・むれ・あな）は ChatGPT が描いた透明 PNG（`assets-src/`。git 管理外）。SVG で描き直さない。`npm run art`（`scripts/slice-art.mjs`）で `src/art/*.webp` に切り出し、盤の小さな絵は `?inline` で埋め込む（`src/ui/images.ts`）。アイコンは `npm run icons`。盤の色のかたまり・種類のしるし（● ▲ ■ ◆）だけがコード（`src/ui/draw.ts`）。
+- BGM は にゃんどくと同じ Suno の曲（`src/assets/bgm/main.mp3`）。`src/ui/sfx.ts` の BGM 部分が <audio> でループ（音量 0.1、初回の操作で開始、タブが隠れたら停止）。設定シートで入切、保存キー `murezukuri2:bgm`（効果音の `murezukuri2:sfx` とは別）。
 - ゲームは必ず `?mute` を付けて開く（音の自動テスト用）。

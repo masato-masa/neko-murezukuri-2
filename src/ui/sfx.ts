@@ -279,3 +279,90 @@ sfx.clear = (): void => {
   if (sample('win')) buzz([30, 40, 60]);
   else synth.clear();
 };
+
+// ---- BGM（にゃんどくと同じ Suno の曲を <audio> でループ。効果音の入切とは別に持つ）----
+/** BGM の音量。効果音の下で、考えるのを邪魔しない小ささ（約 −20dB）。 */
+const BGM_GAIN = 0.1;
+const bgmUrl = Object.values(
+  import.meta.glob('../assets/bgm/main.mp3', { eager: true, query: '?url', import: 'default' }) as Record<string, string>,
+)[0];
+let bgmOn = !forceMute && settings.bgm();
+let bgmCtx: AudioContext | null = null;
+let bgmBus: GainNode | null = null;
+let bgmEl: HTMLAudioElement | null = null;
+let bgmNode: MediaElementAudioSourceNode | null = null;
+let retryArmed = false;
+
+export const isBgmOn = (): boolean => bgmOn;
+
+function bgmElement(): HTMLAudioElement | null {
+  if (!bgmUrl || typeof Audio === 'undefined') return null;
+  if (!bgmEl) {
+    bgmEl = new Audio(bgmUrl);
+    bgmEl.preload = 'auto';
+    bgmEl.loop = true;
+  }
+  return bgmEl;
+}
+
+function bgmAudio(): AudioContext | null {
+  try {
+    if (!bgmCtx) {
+      bgmCtx = new AudioContext();
+      bgmBus = bgmCtx.createGain();
+      bgmBus.gain.value = BGM_GAIN;
+      bgmBus.connect(bgmCtx.destination);
+    }
+    if (bgmCtx.state === 'suspended') void bgmCtx.resume();
+    return bgmCtx;
+  } catch {
+    return null;
+  }
+}
+
+function startBgm(): void {
+  if (!bgmOn) return;
+  const el = bgmElement();
+  const ac = bgmAudio();
+  if (!el || !ac || !bgmBus) return;
+  if (!bgmNode) {
+    bgmNode = ac.createMediaElementSource(el);
+    bgmNode.connect(bgmBus);
+  }
+  bgmBus.gain.cancelScheduledValues(ac.currentTime);
+  bgmBus.gain.setValueAtTime(0.0001, ac.currentTime);
+  bgmBus.gain.exponentialRampToValueAtTime(BGM_GAIN, ac.currentTime + 1.2);
+  if (el.paused) void el.play().catch(() => armRetry());
+}
+
+function armRetry(): void {
+  if (retryArmed || typeof window === 'undefined') return;
+  retryArmed = true;
+  const events = ['pointerdown', 'keydown'];
+  const go = (): void => {
+    for (const ev of events) window.removeEventListener(ev, go, true);
+    retryArmed = false;
+    window.setTimeout(startBgm, 0);
+  };
+  for (const ev of events) window.addEventListener(ev, go, true);
+}
+
+export function setBgmOn(v: boolean): void {
+  bgmOn = v && !forceMute;
+  settings.setBgm(v);
+  if (bgmOn) startBgm();
+  else bgmEl?.pause();
+}
+
+if (typeof document !== 'undefined') {
+  // ページを開いた時点から読み始め、最初の操作で流れ始める。
+  if (bgmOn) {
+    bgmElement();
+    armRetry();
+  }
+  // 別のタブやアプリに移ったら止め、戻ったら続きから流す。
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) bgmEl?.pause();
+    else if (bgmOn && bgmNode) void bgmEl?.play().catch(() => armRetry());
+  });
+}

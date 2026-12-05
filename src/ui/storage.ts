@@ -117,4 +117,10 @@ export const settings = {
   setSfx(v: boolean): void {
     kv.set('murezukuri2:sfx', v ? '1' : '0');
   },
+  bgm(): boolean {
+    return kv.get('murezukuri2:bgm') !== '0';
+  },
+  setBgm(v: boolean): void {
+    kv.set('murezukuri2:bgm', v ? '1' : '0');
+  },
 };
