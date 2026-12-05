@@ -38,12 +38,12 @@ export function deepen(hex: string, k: number): string {
 
 const RAW: { name: string; bg: string; tray: string; trayEdge: string; tile: string; glow: string }[] = [
   { name: 'ふたいろ', bg: '#f6f5ef', tray: '#ece5d8', trayEdge: '#ddd3c2', tile: '#fffdf8', glow: '#f3c55a' },
-  { name: 'ふたいろ ひろい', bg: '#f1f6f4', tray: '#dfeae8', trayEdge: '#cadad7', tile: '#fbfefd', glow: '#7fd6c8' },
+  { name: 'ふたいろ広い', bg: '#f1f6f4', tray: '#dfeae8', trayEdge: '#cadad7', tile: '#fbfefd', glow: '#7fd6c8' },
   { name: 'さんしょく', bg: '#f8f3ec', tray: '#efe2d2', trayEdge: '#e0cfba', tile: '#fffcf6', glow: '#f3a45a' },
-  { name: 'のこされる ねこ', bg: '#f8f2f4', tray: '#f0e1e6', trayEdge: '#e2cdd5', tile: '#fffbfc', glow: '#f08fb0' },
-  { name: 'ひろい さんしょく', bg: '#f3f1f7', tray: '#e4dfef', trayEdge: '#d2cbe3', tile: '#fdfcff', glow: '#a99be8' },
+  { name: '残される猫', bg: '#f8f2f4', tray: '#f0e1e6', trayEdge: '#e2cdd5', tile: '#fffbfc', glow: '#f08fb0' },
+  { name: '広いさんしょく', bg: '#f3f1f7', tray: '#e4dfef', trayEdge: '#d2cbe3', tile: '#fdfcff', glow: '#a99be8' },
   { name: 'よんしょく', bg: '#f3f6ee', tray: '#e3ead6', trayEdge: '#d0dbbd', tile: '#fdfef9', glow: '#9ed36a' },
-  { name: 'おおきな よんしょく', bg: '#eff1f5', tray: '#dde2ec', trayEdge: '#c9d0de', tile: '#fafbfe', glow: '#7aa8e0' },
+  { name: 'おおきなよんしょく', bg: '#eff1f5', tray: '#dde2ec', trayEdge: '#c9d0de', tile: '#fafbfe', glow: '#7aa8e0' },
   { name: 'かりおき', bg: '#f8f1ef', tray: '#f0dfda', trayEdge: '#e2cbc4', tile: '#fffbfa', glow: '#f2828e' },
 ];
 

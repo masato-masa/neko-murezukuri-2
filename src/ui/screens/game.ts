@@ -100,34 +100,34 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     <div class="app game-screen">
       <header class="header">
         <div class="header-row">
-          <div class="header-left"><button class="icon-btn back-btn" type="button" aria-label="もどる">${iconBack()}</button></div>
+          <div class="header-left"><button class="icon-btn back-btn" type="button" aria-label="戻る">${iconBack()}</button></div>
           <h1 class="title">ステージ ${level.id}</h1>
           <div class="header-actions">
             <button class="icon-btn help-btn" type="button" aria-label="遊びかた">${iconHelp()}</button>
             <button class="icon-btn settings-btn" type="button" aria-label="設定">${iconGear()}</button>
           </div>
         </div>
-        <div class="status-bar"><span class="stat groups" aria-label="できた むれ"><span class="stat-label">むれ</span><span class="stat-num grp-now">0</span><span class="stat-label">/ ${total}</span></span><span class="stat count" aria-label="のこりの 猫"><span class="stat-label">あと</span><span class="stat-num cnt-now">0</span><span class="stat-label">匹</span></span></div>
+        <div class="status-bar"><span class="stat groups" aria-label="できた群れ"><span class="stat-label">群れ</span><span class="stat-num grp-now">0</span><span class="stat-label">/ ${total}</span></span><span class="stat count" aria-label="残りの猫"><span class="stat-label">あと</span><span class="stat-num cnt-now">0</span><span class="stat-label">匹</span></span></div>
       </header>
-      <div class="board-wrap"><div class="stage"><svg class="board" xmlns="${SVGNS}" role="img" aria-label="盤。猫を タップか なぞって えらび、${k} しゅるいを 1 匹ずつ つなぐと むれに なる"></svg></div><p class="msg" aria-live="polite"></p></div>
+      <div class="board-wrap"><div class="stage"><svg class="board" xmlns="${SVGNS}" role="img" aria-label="盤。猫をタップかなぞって選び、${k} しゅるいを 1 匹ずつつなぐと群れになる"></svg></div><p class="msg" aria-live="polite"></p></div>
       <p class="sr-only" aria-live="polite"></p>
       <footer class="dock">
-        <div class="kinds" aria-label="${k} しゅるいを 1 匹ずつで むれ">${kinds}<span class="kd-op">=</span><span class="kd-res">むれ</span></div>
+        <div class="kinds" aria-label="${k} しゅるいを 1 匹ずつで群れ">${kinds}<span class="kd-op">=</span><span class="kd-res">群れ</span></div>
         <div class="footer tools">
-          <button class="tool undo-btn" type="button" aria-label="ひとつもどす" disabled>${iconUndo()}</button>
-          <button class="tool retry-btn" type="button" aria-label="やりなおし">${iconReset()}</button>
+          <button class="tool undo-btn" type="button" aria-label="一つ戻す" disabled>${iconUndo()}</button>
+          <button class="tool retry-btn" type="button" aria-label="やり直し">${iconReset()}</button>
           <button class="tool hint-btn" type="button" aria-label="ヒント">${iconHint()}</button>
         </div>
       </footer>
       <div class="overlay game-message" hidden>
         <div class="sheet message-card">
           <div class="clear-cats" aria-hidden="true"></div>
-          <p class="message-title">むれが そろった！</p>
+          <p class="message-title">群れが揃った！</p>
           <p class="message-stars"></p>
           <p class="message-sub"></p>
           <div class="message-buttons">
-            <button class="sheet-btn next-btn" type="button">つぎへ</button>
-            <button class="sheet-btn quiet again-btn" type="button">もういちど</button>
+            <button class="sheet-btn next-btn" type="button">次へ</button>
+            <button class="sheet-btn quiet again-btn" type="button">もう一度</button>
             <button class="sheet-btn quiet select-btn" type="button">ステージへ</button>
           </div>
         </div>
@@ -298,7 +298,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
         stage.appendChild(sp);
       }
     }
-    srEl.textContent = 'むれが ぜんぶ できたよ';
+    srEl.textContent = '群れが全部できたよ';
     overlayTimer = window.setTimeout(() => {
       if (disposed) return;
       q('.message-stars').innerHTML = stars(stn);
@@ -383,7 +383,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
       return;
     }
     if (sel.some((c) => P.type[c] === P.type[i])) {
-      reject([i], 'おなじ しゅるいの 猫は いっしょに なれないよ');
+      reject([i], '同じしゅるいの猫は一緒になれないよ');
       return;
     }
     sel = [...sel, i];
@@ -429,14 +429,14 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     if (sel.includes(i)) return;
     if (!adjSel(i)) {
       drag.dead = true;
-      reject([i], 'つながって いる 猫を えらぼう');
+      reject([i], 'つながっている猫をえらぼう');
       sel = [];
       redraw();
       return;
     }
     if (sel.some((c) => P.type[c] === P.type[i])) {
       drag.dead = true;
-      reject([i], 'おなじ しゅるいの 猫は いっしょに なれないよ');
+      reject([i], '同じしゅるいの猫は一緒になれないよ');
       sel = [];
       redraw();
       return;
@@ -544,27 +544,27 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   const lookText = (rule: number): string => {
     switch (rule) {
       case 1:
-        return '入れる むれが ひとつだけの 猫を 見よう';
+        return '入れる群れが一つだけの猫を見よう';
       case 2:
-        return 'のこりの 猫を 種類ごとに 数えてみよう';
+        return '残りの猫を種類ごとに数えてみよう';
       case 3:
-        return 'この むれを 作ると のこされる 猫が いないか 見よう';
+        return 'この群れを作ると残される猫がいないか見よう';
       case 4:
-        return 'この むれを 作ったと して 進めてみよう';
+        return 'この群れを作ったとして進めてみよう';
       default:
-        return 'だいだいの ところを 見よう';
+        return 'オレンジのところを見よう';
     }
   };
   const becauseText = (rule: number): string => {
     switch (rule) {
       case 1:
-        return 'この 猫が 入れる むれは ここだけ';
+        return 'この猫が入れる群れはここだけ';
       case 2:
-        return 'ほかの むれだと 種類の かずが そろわない';
+        return '他のむれだと種類の数がそろわない';
       case 3:
-        return 'ほかの むれだと 猫が のこされる';
+        return '他のむれだと猫が残される';
       case 4:
-        return 'ほかの むれだと 行きづまる';
+        return '他のむれだと行きづまる';
       default:
         return '';
     }
@@ -580,7 +580,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     if (curHint && curHint.kind === 'move' && hintStage === 1) {
       setStage(2);
       sfx.hint();
-      setMsg(`この むれを 作ろう（だいだいの ところ）${becauseText(curHint.rule) ? ` ― ${becauseText(curHint.rule)}` : ''}`, true);
+      setMsg(`この群れを作ろう（オレンジのところ）${becauseText(curHint.rule) ? ` ― ${becauseText(curHint.rule)}` : ''}`, true);
       drawHint();
       armHint();
       return;
