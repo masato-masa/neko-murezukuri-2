@@ -3,6 +3,7 @@ import { heroHtml } from '../art.ts';
 import { GROUP_COLORS } from '../theme.ts';
 import { iconGear } from '../icons.ts';
 import { openDevSheet, openSettingsSheet } from '../sheets.ts';
+import { sfx } from '../sfx.ts';
 import type { Deps } from '../types.ts';
 
 export function renderHome(root: HTMLElement, deps: Deps): () => void {
@@ -28,8 +29,13 @@ export function renderHome(root: HTMLElement, deps: Deps): () => void {
   draw();
   const onClick = (ev: Event): void => {
     const t = ev.target as HTMLElement;
-    if (t.closest('.resume-btn')) deps.go({ screen: 'play', levelId: store.firstUncleared() });
-    else if (t.closest('.select-btn')) deps.go({ screen: 'select' });
+    if (t.closest('.resume-btn')) {
+      sfx.tap();
+      deps.go({ screen: 'play', levelId: store.firstUncleared() });
+    } else if (t.closest('.select-btn')) {
+      sfx.tap();
+      deps.go({ screen: 'select' });
+    }
     else if (t.closest('.settings-btn')) openSettingsSheet();
     else if (t.closest('.dev-pill')) openDevSheet(store, draw);
   };

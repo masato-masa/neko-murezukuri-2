@@ -240,6 +240,19 @@ export const sfx = {
     tone(1318.5, 0.2, 'sine', 0.07, 0.1, 0, 3000);
     buzz(10);
   },
+  /** ボタンを おした（ぽっ。短く やわらかい） */
+  tap(): void {
+    if (!gate('tap', 40)) return;
+    tone(600, 0.06, 'sine', 0.045, 0, 0, 2400);
+    puff(0.03, 0.025, 1400);
+    buzz(5);
+  },
+  /** シートが ひらいた（ぽん。ちょっと 高め） */
+  open(): void {
+    if (!gate('open', 60)) return;
+    tone(520, 0.08, 'triangle', 0.05, 0, 0, 2600);
+    tone(780, 0.1, 'sine', 0.035, 0.05, 0, 2800);
+  },
   /** できあがり（にゃー → ごろごろ + きらきら） */
   clear(): void {
     meow(560, 0.42, 0.09, 0, 1.6);
@@ -274,6 +287,15 @@ sfx.wrong = (): void => {
 sfx.back = (): void => {
   if (!gate('back', 30)) return;
   if (!sample('cross', semis(-5), 0.9)) synth.back();
+};
+sfx.tap = (): void => {
+  if (!gate('tap', 40)) return;
+  if (sample('cross', semis(2), 0.7)) buzz(5);
+  else synth.tap();
+};
+sfx.open = (): void => {
+  if (!gate('open', 60)) return;
+  if (!sample('cat', semis(5), 0.45)) synth.open();
 };
 sfx.clear = (): void => {
   if (sample('win')) buzz([30, 40, 60]);

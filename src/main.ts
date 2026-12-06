@@ -1,6 +1,8 @@
 import './styles/base.css';
 import './styles/game.css';
 import './styles/menu.css';
+import './styles/ad.css';
+import { initAds } from './native/ads.ts';
 import { Router } from './ui/router.ts';
 import { springCss } from './ui/theme.ts';
 import { Progress } from './ui/storage.ts';
@@ -30,3 +32,6 @@ router.onChange((route) => {
   else cleanup = renderGame(app, route.levelId, deps);
 });
 router.start();
+
+// アプリ版だけ: UI が出てから少し待って、同意・ATT・バナーの準備を始める（ブラウザ版は何もしない）。
+window.setTimeout(() => void initAds(), 1500);

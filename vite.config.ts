@@ -1,6 +1,12 @@
 import { defineConfig } from 'vite';
 
 // GitHub Pages のプロジェクトページは /neko-murezukuri-2/ 配下。本番ビルドだけベースパスを付ける。
-export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/neko-murezukuri-2/' : '/',
-}));
+// `vite build --mode app` は iPhone アプリ（Capacitor）用。WebView はファイルとして配信するので
+// base を相対にし、出力も別フォルダ（dist-app）にする。Web 版（Pages）は従来どおり dist/。
+export default defineConfig(({ command, mode }) => {
+  const app = mode === 'app';
+  return {
+    base: app ? './' : command === 'build' ? '/neko-murezukuri-2/' : '/',
+    build: { outDir: app ? 'dist-app' : 'dist' },
+  };
+});

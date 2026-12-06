@@ -514,6 +514,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     if (sel.length && !undoStack.length) {
       sel = [];
       redraw();
+      sfx.erase();
       return;
     }
     if (undoStack.length) restore(undoStack.pop()!);
@@ -531,6 +532,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     if (formed.length === 0) {
       sel = [];
       redraw();
+      sfx.erase();
       return;
     }
     stash = { cur: ser(formed), undo: undoStack };
@@ -593,7 +595,10 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     clearHint();
     sel = [];
     const hh = hintFor(P, formed, level.sol);
-    if (hh.kind === 'done') return;
+    if (hh.kind === 'done') {
+      sfx.tap();
+      return;
+    }
     sfx.hint();
     hintsUsed++;
     curHint = hh;
@@ -631,14 +636,22 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
       holdRepeat = false;
       return;
     }
-    if (el.closest('.back-btn')) deps.go({ screen: 'select' });
+    if (el.closest('.back-btn')) {
+      sfx.tap();
+      deps.go({ screen: 'select' });
+    }
     else if (el.closest('.help-btn')) openHelpSheet(k, theme);
     else if (el.closest('.settings-btn')) openSettingsSheet();
     else if (el.closest('.undo-btn')) undo();
     else if (el.closest('.retry-btn')) retry();
     else if (el.closest('.hint-btn')) doHint();
-    else if (el.closest('.next-btn') && next) deps.go({ screen: 'play', levelId: next });
-    else if (el.closest('.home-link')) deps.go({ screen: 'home' });
+    else if (el.closest('.next-btn') && next) {
+      sfx.tap();
+      deps.go({ screen: 'play', levelId: next });
+    } else if (el.closest('.home-link')) {
+      sfx.tap();
+      deps.go({ screen: 'home' });
+    }
   };
   const onKey = (ev: KeyboardEvent): void => {
     if (document.querySelector('.overlay:not([hidden]):not(.game-message)') || ev.ctrlKey || ev.metaKey) return;

@@ -1,0 +1,29 @@
+/* アプリ版だけ（html.has-ad は src/native/ads.ts が付ける）。画面下のバナー用の枠を確保する。
+   高さ = バナー 50px + セーフエリア。Web 版には has-ad が付かないので何も変わらない。 */
+html.has-ad {
+  --ad-h: calc(50px + env(safe-area-inset-bottom));
+}
+html.has-ad .app {
+  min-height: calc(100dvh - var(--ad-h));
+}
+html.has-ad .game-screen {
+  min-height: 0;
+  height: calc(100dvh - var(--ad-h));
+  padding-bottom: 8px; /* セーフエリアは --ad-h に入っている */
+}
+html.has-ad .app-home {
+  padding-bottom: 12px;
+}
+html.has-ad .dev-pill {
+  bottom: 12px;
+}
+html.has-ad .overlay {
+  bottom: var(--ad-h);
+  padding-bottom: 24px;
+}
+html.has-ad .sheet {
+  max-height: min(calc(100dvh - var(--ad-h) - 48px - env(safe-area-inset-top)), 620px);
+}
+html.has-ad body {
+  padding-bottom: var(--ad-h);
+}
