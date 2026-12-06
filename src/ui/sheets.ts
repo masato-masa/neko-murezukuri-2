@@ -3,6 +3,7 @@ import { demoSvg, pieceImg } from './art.ts';
 import { isBgmOn, isOn, setBgmOn, setOn, sfx } from './sfx.ts';
 import { MARK_COLORS, THEMES, type Theme } from './theme.ts';
 import { SYMBOLS } from '../logic.ts';
+import { isPrivacyOptionsRequired, openPrivacyOptions } from '../native/ads.ts';
 import type { Progress } from './storage.ts';
 
 function openSheet(body: string, wire?: (root: HTMLElement, close: () => void) => void): void {
@@ -52,8 +53,13 @@ export function openSettingsSheet(): void {
        <span>BGM</span>
        <button class="switch bgm-toggle" type="button" role="switch" aria-checked="${isBgmOn()}" aria-label="BGMの入切"></button>
      </div>
+     ${isPrivacyOptionsRequired() ? '<button class="sheet-link privacy-btn" type="button">広告とプライバシーの設定</button>' : ''}
      <button class="sheet-btn sheet-close" type="button">閉じる</button>`,
     (root) => {
+      root.querySelector('.privacy-btn')?.addEventListener('click', () => {
+        sfx.tap();
+        void openPrivacyOptions();
+      });
       const t = root.querySelector<HTMLButtonElement>('.mute-toggle')!;
       t.addEventListener('click', () => {
         const next = !isOn();

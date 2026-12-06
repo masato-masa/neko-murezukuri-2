@@ -32,6 +32,11 @@ type AdMobModule = typeof import('@capacitor-community/admob');
 let starting: Promise<void> | null = null;
 let admob: AdMobModule | null = null;
 
+// UMP が「プライバシー設定（同意の取り消し）への入口を出せ」と言っているか。
+// 取れない・日本など不要の地域では false のまま（= 設定にボタンを出さない）。
+let privacyRequired = false;
+export const isPrivacyOptionsRequired = (): boolean => privacyRequired;
+
 /** 起動時に 1 度呼ぶ。同意 → ATT → 初期化 → バナー表示。何が失敗しても例外は外に出さない。 */
 export function initAds(): Promise<void> {
   if (!isNativeApp) return Promise.resolve();
@@ -45,6 +50,8 @@ export function initAds(): Promise<void> {
       if (info.isConsentFormAvailable && info.status === AdmobConsentStatus.REQUIRED) {
         info = await AdMob.showConsentForm();
       }
+
+      privacyRequired = String(info.privacyOptionsRequirementStatus) === 'REQUIRED';
 
       // 2. ATT（iOS）。まだ聞いていないときだけ。拒否されても広告は出せる（非パーソナライズ）。
       if (nativePlatform === 'ios') {
@@ -75,6 +82,8 @@ export async function openPrivacyOptions(): Promise<void> {
   if (!isNativeApp || !admob) return;
   try {
     await admob.AdMob.showPrivacyOptionsForm();
+    const info = await admob.AdMob.requestConsentInfo();
+    privacyRequired = String(info.privacyOptionsRequirementStatus) === 'REQUIRED';
   } catch {
     /* 無視 */
   }
