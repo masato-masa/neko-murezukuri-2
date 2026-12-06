@@ -1,3 +1,4 @@
+import { maybeShowInterstitial } from '../../native/ads.ts';
 import { getLevel, nextLevelId, ALL_LEVELS } from '../../levels.ts';
 import { RULE_NAME, SYMBOLS, checkGroup, freeFrom, hintFor, puzOf, strandedOf, tipFor, type Hint } from '../../logic.ts';
 import { boardLayers, defsSvg } from '../draw.ts';
@@ -647,6 +648,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     else if (el.closest('.hint-btn')) doHint();
     else if (el.closest('.next-btn') && next) {
       sfx.tap();
+      maybeShowInterstitial(stageNo(level.id));
       deps.go({ screen: 'play', levelId: next });
     } else if (el.closest('.home-link')) {
       sfx.tap();

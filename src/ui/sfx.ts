@@ -302,7 +302,7 @@ sfx.clear = (): void => {
   else synth.clear();
 };
 
-// ---- BGM（にゃんどくと同じ Suno の曲を <audio> でループ。効果音の入切とは別に持つ）----
+// ---- BGM（にゃんどくと同じ Suno 有料プランで作った曲「Lilting Garden Path」（つなぎ目なしのループ加工済み）を <audio> でループ。効果音の入切とは別に持つ）----
 /** BGM の音量。効果音の下で、考えるのを邪魔しない小ささ（約 −20dB）。 */
 const BGM_GAIN = 0.1;
 const bgmUrl = Object.values(
