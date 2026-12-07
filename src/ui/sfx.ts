@@ -356,8 +356,34 @@ function startBgm(): void {
   if (!el.paused && ac.state === 'running') return;
   bgmBus.gain.cancelScheduledValues(ac.currentTime);
   bgmBus.gain.setValueAtTime(0.0001, ac.currentTime);
-  bgmBus.gain.exponentialRampToValueAtTime(BGM_GAIN, ac.currentTime + 1.2);
+  startBgmEnvelope();
   if (el.paused) void el.play().catch(() => armRetry());
+}
+
+// ---- ループの継ぎ目を目立たせない: 曲の終わり約 2.5 秒で音量を下げ、頭の約 2.5 秒で上げる ----
+// <audio loop> の素の折り返しだとプチッと鳴るので、音量を曲の位置から決める（上限は BGM_GAIN）。
+const BGM_EDGE_FADE = 2.5;
+let bgmEnvTimer = 0;
+let bgmPlayStart = 0;
+function bgmEnvelope(): void {
+  const el = bgmEl;
+  if (!el || !ctx || !bgmBus || el.paused) return;
+  const d = el.duration;
+  // 再生を始めた（再開した）直後は 1.2 秒かけて上げる
+  let k = Math.min(1, (performance.now() - bgmPlayStart) / 1200);
+  if (Number.isFinite(d) && d > BGM_EDGE_FADE * 2) {
+    k = Math.min(k, el.currentTime / BGM_EDGE_FADE, (d - el.currentTime) / BGM_EDGE_FADE);
+  }
+  k = Math.max(0, Math.min(1, k));
+  bgmBus.gain.setTargetAtTime(BGM_GAIN * k * k, ctx.currentTime, 0.03);
+}
+function startBgmEnvelope(): void {
+  if (bgmEnvTimer || !bgmEl) return;
+  bgmEl.addEventListener('playing', () => {
+    bgmPlayStart = performance.now();
+  });
+  bgmPlayStart = performance.now();
+  bgmEnvTimer = window.setInterval(bgmEnvelope, 50);
 }
 
 function armRetry(): void {
