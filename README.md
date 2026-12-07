@@ -71,5 +71,5 @@
 - Web 版（Pages）は変えない。アプリ版は `npm run build:app`（相対 base・出力 `dist-app/`）→ `npx cap sync ios`。
 - 広告は画面下のバナーだけ（`src/native/ads.ts` の `initAds`）。UMP → ATT → 初期化 → 表示。枠（50px + セーフエリア）は `html.has-ad`（`src/styles/ad.css`）で読み込み前から確保する。Web 版には付かない。
 - 開発中は Google のテスト用 ID。本番は環境変数 `VITE_ADMOB_BANNER_IOS`（広告ユニット）と `ADMOB_IOS_APP_ID`（アプリ ID、`scripts/set-admob-ids.mjs` が Info.plist へ差し込む）。
-- クラウドビルドは `codemagic.yaml`（Codemagic の統合 `murezukuri2-asc`、環境変数グループ `murezukuri2_secrets`）。手順はにゃんどくの `store/SUBMIT.md` と Vault `Knowledge/ios-release-capacitor.md` に倣う。アプリ ID は `com.masatomasa.nekomurezukuri`（仮）。
+- クラウドビルドは `codemagic.yaml`（Codemagic の統合 `nyandoku-asc`、環境変数グループ `murezukuri_secrets`）。手順はにゃんどくの `store/SUBMIT.md` と Vault `Knowledge/ios-release-capacitor.md` に倣う。アプリ ID は `com.masatomasa.nekomurezukuri`（仮）。
 - アイコン・スプラッシュは `npm run icons:app`。
