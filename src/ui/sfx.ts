@@ -1,5 +1,6 @@
 // 効果音は WebAudio で合成する（音声ファイルを持たない）。URL に ?mute を付けると鳴らさない。
 import { settings } from './storage.ts';
+import { isNativeApp } from '../native/platform.ts';
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -351,6 +352,8 @@ function startBgm(): void {
     bgmNode = ac.createMediaElementSource(el);
     bgmNode.connect(bgmBus);
   }
+  // すでに鳴っていれば何もしない（二重に始めない・音量の谷を作らない）
+  if (!el.paused && ac.state === 'running') return;
   bgmBus.gain.cancelScheduledValues(ac.currentTime);
   bgmBus.gain.setValueAtTime(0.0001, ac.currentTime);
   bgmBus.gain.exponentialRampToValueAtTime(BGM_GAIN, ac.currentTime + 1.2);
@@ -380,11 +383,18 @@ if (typeof document !== 'undefined') {
   // ページを開いた時点から読み始め、最初の操作で流れ始める。
   if (bgmOn) {
     bgmElement();
+    // アプリ版（Capacitor）は起動直後から流す。iOS の WebView は <audio> の自動再生を許している。
+    // それでも AudioContext が止まったままなら、最初のタップで始める（下の armRetry）。
+    // ブラウザ版は自動再生の制限があるので、最初の操作まで待つ。
     armRetry();
+    if (isNativeApp && !document.hidden) startBgm();
   }
   // 別のタブやアプリに移ったら止め、戻ったら続きから流す。
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) bgmEl?.pause();
-    else if (bgmOn && bgmNode) void bgmEl?.play().catch(() => armRetry());
+    else if (bgmOn && bgmNode) {
+      void ctx?.resume().catch(() => undefined);
+      void bgmEl?.play().catch(() => armRetry());
+    }
   });
 }
