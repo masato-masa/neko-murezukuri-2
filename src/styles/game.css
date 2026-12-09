@@ -192,15 +192,6 @@
     opacity: 0;
   }
 }
-.hint-ring {
-  animation: ring 1s ease-in-out infinite;
-}
-@keyframes ring {
-  50% {
-    fill-opacity: 0.1;
-    stroke-opacity: 0.55;
-  }
-}
 
 .tool.need {
   animation: pulse 0.9s ease-in-out infinite;
@@ -354,7 +345,6 @@
   .face-in,
   .sweat,
   .touch-ring,
-  .hint-ring,
   .err-in,
   .tool.need,
   .spark,
@@ -456,22 +446,8 @@
   }
 }
 
-/* ヒント 1 段目の あいだは ボタンに「こたえ」の しるし（もう 一度 おすと 答え。2 回目は ★に ひびかない） */
 .game-screen .hint-btn {
   position: relative;
-}
-.hint-btn[data-stage='1']::after {
-  content: 'こたえ';
-  position: absolute;
-  right: -10px;
-  top: -8px;
-  padding: 3px 6px;
-  border-radius: 9px;
-  background: #ff7a00;
-  color: #fff;
-  font: 800 10px/1 var(--font);
-  box-shadow: 0 1px 4px rgb(75 68 112 / 0.3);
-  pointer-events: none;
 }
 
 
@@ -747,8 +723,4 @@
   width: 14px;
   height: 14px;
   display: block;
-}
-/* クリア画面の ねこ段の 行は 突破の 行の すぐ下に 寄せる */
-.message-rank {
-  margin-top: -8px;
 }
