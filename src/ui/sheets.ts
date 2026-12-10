@@ -84,6 +84,8 @@ export function openDevSheet(store: Progress, refresh: () => void): void {
      <p class="dev-note">本番では使わない、動作確認用のボタンです。</p>
      <button class="sheet-row unlock-all" type="button">全ステージ開放</button>
      <button class="sheet-row danger clear-all" type="button">記録を全部消す</button>
+     <p class="dev-note">6×6 固定の難しさ試作（保存しません）</p>
+     ${[1, 2, 3, 4, 5].map((n) => `<button class="sheet-row proto-open" type="button" data-p="p${n}">試作 ${n}</button>`).join('')}
      <p class="dev-status"></p>
      <button class="sheet-link sheet-close" type="button">閉じる</button>`,
     (root) => {
@@ -94,6 +96,13 @@ export function openDevSheet(store: Progress, refresh: () => void): void {
         status.textContent = '全ステージを開放しました。';
         refresh();
       });
+      root.querySelectorAll<HTMLElement>('.proto-open').forEach((b) =>
+        b.addEventListener('click', () => {
+          sfx.tap();
+          window.location.hash = `#/play/${b.dataset.p}`;
+          root.remove();
+        }),
+      );
       root.querySelector('.clear-all')!.addEventListener('click', () => {
         sfx.tap();
         if (!window.confirm('記録を全部消しますか？')) return;

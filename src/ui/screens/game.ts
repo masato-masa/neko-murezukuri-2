@@ -1,6 +1,6 @@
 import { maybeShowInterstitial } from '../../native/ads.ts';
 import { createHintGate, hintBadgeValue } from '../shared/hint-quota.ts';
-import { getLevel, nextLevelId, ALL_LEVELS } from '../../levels.ts';
+import { getLevel, nextLevelId, ALL_LEVELS, isProto } from '../../levels.ts';
 import { SYMBOLS, checkGroup, freeFrom, hintFor, puzOf, strandedOf } from '../../logic.ts';
 import { boardLayers, defsSvg } from '../draw.ts';
 import { FACES, SCATTER, TYPE_FACE, URL_ART } from '../images.ts';
@@ -15,7 +15,7 @@ import type { Deps } from '../types.ts';
 /** 画面の見出し用: 全ステージを通した番号（1 始まり） */
 const stageNo = (id: string): number => ALL_LEVELS.findIndex((l) => l.id === id) + 1;
 /** 難易度の肉球（にゃんどくと同じ 5 段）。100 面を 20 面ずつ 5 段に切る */
-const bandOf = (id: string): number => Math.min(5, 1 + Math.floor((stageNo(id) - 1) / 20));
+const bandOf = (id: string): number => (isProto(id) ? Math.min(5, Number(id.slice(1))) : Math.min(5, 1 + Math.floor((stageNo(id) - 1) / 20)));
 const pawSvg = (on: boolean): string =>
   `<svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><g fill="${on ? '#B07A86' : '#E4DCD5'}"><ellipse cx="7.6" cy="7.2" rx="2.2" ry="2.9"/><ellipse cx="16.4" cy="7.2" rx="2.2" ry="2.9"/><ellipse cx="3.6" cy="12.6" rx="2" ry="2.5"/><ellipse cx="20.4" cy="12.6" rx="2" ry="2.5"/><path d="M12 11.6 c3.5 0 6.2 2.7 6.2 5.5 c0 2.2 -1.8 3.3 -3.7 3.3 c-1 0 -1.8 -0.4 -2.5 -0.4 s-1.5 0.4 -2.5 0.4 c-1.9 0 -3.7 -1.1 -3.7 -3.3 c0 -2.8 2.7 -5.5 6.2 -5.5 Z"/></g></svg>`;
 const reduced = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -108,7 +108,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
       <header class="header">
         <div class="header-row">
           <div class="header-left"><button class="icon-btn back-btn" type="button" aria-label="戻る">${iconBack()}</button></div>
-          <h1 class="title">ステージ ${stageNo(level.id)}</h1>
+          <h1 class="title">${isProto(level.id) ? `試作 ${level.id.slice(1)}（6×6）` : `ステージ ${stageNo(level.id)}`}</h1>
           <div class="header-actions">
             <button class="icon-btn help-btn" type="button" aria-label="遊びかた">${iconHelp()}</button>
             <button class="icon-btn settings-btn" type="button" aria-label="設定">${iconGear()}</button>
@@ -228,7 +228,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   const persist = (): void => {
     if (cleared) return;
     if (formed.length === 0 && hintsUsed === 0) deps.store.dropSave(level.id);
-    else deps.store.setProgress(level.id, { s: ser(formed), h: hintsUsed });
+    else if (!isProto(level.id)) deps.store.setProgress(level.id, { s: ser(formed), h: hintsUsed });
   };
   /** 猫の マスを ぷるっと ふるわせて 赤く ひからせる（だめな 選びかた） */
   const shake = (cells: number[]): void => {
@@ -250,7 +250,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     sel = [];
     window.clearTimeout(noteTimer);
     setMsg('');
-    deps.store.record(level.id, hintsUsed);
+    if (!isProto(level.id)) deps.store.record(level.id, hintsUsed);
     hintGate.forget(level.id);
     refresh();
     board.classList.add('solved');
@@ -282,7 +282,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
       if (disposed) return;
       q('.clear-cats').innerHTML = `<img class="cc-herd" src="${URL_ART.herdSleep}" alt="" draggable="false" />`;
       const no = stageNo(level.id);
-      q('.message-sub').textContent = `ステージ ${no} 突破${hintsUsed ? ` · ヒント ${hintsUsed} 回` : ''}`;
+      q('.message-sub').textContent = `${isProto(level.id) ? `試作 ${level.id.slice(1)}` : `ステージ ${no}`} 突破${hintsUsed ? ` · ヒント ${hintsUsed} 回` : ''}`;
       q('.game-message').hidden = false;
     }, noMotion ? 300 : 1400);
   };
@@ -583,7 +583,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     else if (el.closest('.hint-btn')) void doHint();
     else if (el.closest('.next-btn') && next) {
       sfx.tap();
-      maybeShowInterstitial(stageNo(level.id));
+      if (!isProto(level.id)) maybeShowInterstitial(stageNo(level.id));
       deps.go({ screen: 'play', levelId: next });
     } else if (el.closest('.home-link')) {
       sfx.tap();
