@@ -10,6 +10,7 @@ import hole from '../art/hole.webp?inline';
 import drop from '../art/drop.webp?inline';
 import herdSleep from '../art/herd-sleep.webp';
 import herdWorry from '../art/herd-worry.webp';
+import herdFaces from '../art/herd-faces.webp';
 import teaser from '../art/teaser.webp';
 import yarn from '../art/yarn.webp';
 import paw1 from '../art/paw1.webp';
@@ -25,5 +26,5 @@ export const faceIdx = (type: number): number => TYPE_FACE[type % TYPE_FACE.leng
 
 export const SZ = sizes as unknown as Record<string, [number, number]>;
 export const PIECE = { hole, drop };
-export const URL_ART = { herdSleep, herdWorry, teaser, yarn, paw1, paw2, grass };
+export const URL_ART = { herdSleep, herdWorry, herdFaces, teaser, yarn, paw1, paw2, grass };
 export const SCATTER = [yarn, paw1, paw2, teaser, grass, paw1, yarn];

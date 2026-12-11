@@ -12,12 +12,12 @@
     "touch": "node scripts/touch-audit.mjs http://localhost:5432",
     "touchsim": "node --experimental-strip-types scripts/touch-sim.ts",
     "clear": "node scripts/touch-clear.mjs http://localhost:5432",
-    "icons": "node scripts/build-icons.mjs",
+    "icons": "node scripts/make-hero.mjs",
     "deploy": "node scripts/deploy-pages.mjs",
     "art": "node scripts/slice-art.mjs",
     "build:app": "tsc --noEmit && vite build --mode app",
     "cap:sync": "npm run build:app && cap sync ios",
-    "icons:app": "node scripts/make-app-icons.mjs && capacitor-assets generate --ios --iconBackgroundColor #F3D98B --splashBackgroundColor #F3D98B"
+    "icons:app": "node scripts/make-app-icons.mjs && capacitor-assets generate --ios --iconBackgroundColor #F4F7EC --splashBackgroundColor #F4F7EC"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",

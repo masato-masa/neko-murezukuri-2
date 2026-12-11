@@ -23,7 +23,7 @@ export function demoSvg(theme: Theme = THEMES[0]!): string {
   return `<svg viewBox="0 0 244 94" class="demo" aria-hidden="true"><g>${left}</g><path d="M115 47 h14 m-5 -6 l6 6 l-6 6" fill="none" stroke="#8a78b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><g transform="translate(124 0)">${right}</g></svg>`;
 }
 
-/** ホームの 絵: クッションで ねむる 3 匹（ゆらゆら） */
+/** ホームの 絵: 6 しゅるいの 猫の 顔が よりそう（ゆらゆら）。なかまあつめ（クッションの 3 匹）とは 別の 絵 */
 export function heroHtml(): string {
-  return `<div class="hero" role="img" aria-label="クッションで寄りそって眠る 3 匹の子猫"><img class="hero-img" src="${URL_ART.herdSleep}" alt="" draggable="false" fetchpriority="high" /></div>`;
+  return `<div class="hero" role="img" aria-label="寄りそう 6 匹の猫の顔"><img class="hero-img" src="${URL_ART.herdFaces}" alt="" draggable="false" fetchpriority="high" /></div>`;
 }
